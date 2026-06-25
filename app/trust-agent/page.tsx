@@ -1,581 +1,377 @@
- "use client";
-  import { useState } from "react";
+"use client";
 
-  import Script from "next/script";
+import { useState, type FormEvent } from "react";
 
- export default function TrustAgentPage() {
+type WalletHistory = "new" | "established" | "longstanding";
+type TransactionActivity = "low" | "consistent" | "high";
+type RiskSignals = "none" | "one" | "multiple";
 
-  const [form, setForm] = useState({
-
-    firstName: "",
-
-    surname: "",
-
-    email: "",
-
-    phone: "",
-
-    nin: "",
-
-    bvn: "",
-
-    ninVerified: false,
-
-    bvnVerified: false,
-
-    phoneVerified: false,
-
-    walletAgeDays: 0,
-
-    transactions: 0,
-
-  });
-
-
-  const [result, setResult] = useState<any>(null);
-
-  const [loading, setLoading] = useState(false);
-  const connectPi = async () => {
-  try {
-    const auth = await (window as any).Pi.authenticate(
-      ["username", "payments"],
-      () => {}
-    );
-
-    console.log(auth);
-
-    alert(
-      `Welcome ${auth.user.username}`
-    );
-  } catch (error) {
-    console.error(error);
-    alert("Pi Login Failed");
-  }
+type AssessmentForm = {
+  caseReference: string;
+  identityEvidence: boolean;
+  walletHistory: WalletHistory;
+  transactionActivity: TransactionActivity;
+  riskSignals: RiskSignals;
+  privacyAcknowledged: boolean;
 };
 
- const submit = async () => {
-
-    try {
-
-      setLoading(true);
-
-
-
-      const res = await fetch("/api/trust-agent", {
-
-        method: "POST",
-
-        headers: {
-
-          "Content-Type": "application/json",
-
-        },
-
-        body: JSON.stringify(form),
-
-      });
-
-
-
-      const data = await res.json();
-
-      setResult(data);
-
-    } catch (error) {
-
-      console.error(error);
-
-      alert("Error analyzing trust score");
-
-    } finally {
-
-      setLoading(false);
-
-    }
-
-   };
-   return (
-<div>
- 
-    <main className="min-h-screen bg-black text-white p-8">
-      <div className="max-w-4xl mx-auto">
-
-        <h1 className="text-4xl font-bold mb-2">
-          Asasanta Trust Agent AI
-        </h1>
-
-        <p className="text-gray-400 mb-8">
-          AI Powered Trust Scoring & KYC Verification
-        </p>
-
-        <button
-          onClick={connectPi}
-          className="mb-6 bg-purple-600 px-6 py-3 rounded font-bold"
-        >
-          Login With Pi
-        </button>
-
-   
-
-      
-
-
-
-        <div className="border border-gray-700 rounded-xl p-6">
-
-          <div className="grid md:grid-cols-2 gap-4">
-
-            <input
-
-              type="text"
-
-              placeholder="First Name"
-
-              value={form.firstName}
-
-              onChange={(e) =>
-
-                setForm({ ...form, firstName: e.target.value })
-
-              }
-
-              className="p-3 rounded bg-gray-900 border border-gray-700"
-
-            />
-
-
-
-            <input
-
-              type="text"
-
-              placeholder="Surname"
-
-              value={form.surname}
-
-              onChange={(e) =>
-
-                setForm({ ...form, surname: e.target.value })
-
-              }
-
-              className="p-3 rounded bg-gray-900 border border-gray-700"
-
-            />
-
-
-
-            <input
-
-              type="email"
-
-              placeholder="Email"
-
-              value={form.email}
-
-              onChange={(e) =>
-
-                setForm({ ...form, email: e.target.value })
-
-              }
-
-              className="p-3 rounded bg-gray-900 border border-gray-700"
-
-            />
-
-
-
-            <input
-
-              type="text"
-
-              placeholder="Phone Number"
-
-              value={form.phone}
-
-              onChange={(e) =>
-
-                setForm({ ...form, phone: e.target.value })
-
-              }
-
-              className="p-3 rounded bg-gray-900 border border-gray-700"
-
-            />
-
-
-
-            <input
-
-              type="text"
-
-              placeholder="NIN"
-
-              value={form.nin}
-
-              onChange={(e) =>
-
-                setForm({ ...form, nin: e.target.value })
-
-              }
-
-              className="p-3 rounded bg-gray-900 border border-gray-700"
-
-            />
-
-
-
-            <input
-
-              type="text"
-
-              placeholder="BVN"
-
-              value={form.bvn}
-
-              onChange={(e) =>
-
-                setForm({ ...form, bvn: e.target.value })
-
-              }
-
-              className="p-3 rounded bg-gray-900 border border-gray-700"
-
-            />
-
-
-
-            <input
-
-              type="number"
-
-              placeholder="Wallet Age (Days)"
-
-              value={form.walletAgeDays}
-
-              onChange={(e) =>
-
-                setForm({
-
-                  ...form,
-
-                  walletAgeDays: Number(e.target.value),
-
-                })
-
-              }
-
-              className="p-3 rounded bg-gray-900 border border-gray-700"
-
-            />
-
-
-
-            <input
-
-              type="number"
-
-              placeholder="Transactions"
-
-              value={form.transactions}
-
-              onChange={(e) =>
-
-                setForm({
-
-                  ...form,
-
-                  transactions: Number(e.target.value),
-
-                })
-
-              }
-
-              className="p-3 rounded bg-gray-900 border border-gray-700"
-
-            />
-
-          </div>
-
-
-
-          <div className="mt-6 space-y-3">
-
-            <label className="block">
-
-              <input
-
-                type="checkbox"
-
-                checked={form.ninVerified}
-
-                onChange={(e) =>
-
-                  setForm({
-
-                    ...form,
-
-                    ninVerified: e.target.checked,
-
-                  })
-
-                }
-
-              />{" "}
-
-              NIN Verified
-
-            </label>
-
-
-
-            <label className="block">
-
-              <input
-
-                type="checkbox"
-
-                checked={form.bvnVerified}
-
-                onChange={(e) =>
-
-                  setForm({
-
-                    ...form,
-
-                    bvnVerified: e.target.checked,
-
-                  })
-
-                }
-
-              />{" "}
-
-              BVN Verified
-
-            </label>
-
-
-
-            <label className="block">
-
-              <input
-
-                type="checkbox"
-
-                checked={form.phoneVerified}
-
-                onChange={(e) =>
-
-                  setForm({
-
-                    ...form,
-
-                    phoneVerified: e.target.checked,
-
-                  })
-
-                }
-
-              />{" "}
-
-              Phone Verified
-
-            </label>
-
-          </div>
-
-
-
-          <button
-
-            onClick={submit}
-
-            disabled={loading}
-
-            className="mt-6 bg-cyan-500 text-black px-6 py-3 rounded font-bold"
-
-          >
-
-            {loading ? "Analyzing..." : "Analyze Trust Score"}
-
-          </button>
-
-        </div>
-
-
-
-        {result && (
-  <div className="mt-8 border border-gray-700 rounded-xl p-6">
-    <h2 className="text-2xl font-bold mb-4">
-      Trust Analysis Result
-    </h2>
-
-    <p>
-  Trust Score:
-  <strong className="ml-2 text-cyan-400">
-    {result.trustScore}
-  </strong>
-</p>
-
-<p className="mt-2">
-  AI Decision:
-  <strong className="ml-2">
-    {result.aiDecision}
-  </strong>
-</p>
-
-<p className="mt-2">
-  Risk Level:
-  <strong
-    className={`ml-2 ${
-      result.trustScore >= 80
-        ? "text-green-400"
-        : result.trustScore >= 50
-        ? "text-yellow-400"
-        : "text-red-400"
-    }`}
-  >
-    {result.trustScore >= 80
-      ? "LOW RISK"
-      : result.trustScore >= 50
-      ? "MEDIUM RISK"
-      : "HIGH RISK"}
-  </strong>
-</p>
-
-<div className="mt-6 bg-gray-900 p-4 rounded-lg">
-  <h3 className="font-bold mb-3">
-    AI Trust Explanation
-  </h3>
-
-  <ul className="space-y-2 text-gray-300">
-    {form.ninVerified && (
-      <li>✅ Identity verification completed</li>
-    )}
-
-    {form.bvnVerified && (
-      <li>✅ BVN verification completed</li>
-    )}
-
-    {form.phoneVerified && (
-      <li>✅ Phone number verified</li>
-    )}
-
-    {form.walletAgeDays > 180 && (
-      <li>✅ Established wallet history</li>
-    )}
-
-    {form.transactions > 20 && (
-      <li>✅ Consistent transaction activity</li>
-    )}
-
-    {form.walletAgeDays < 30 && (
-      <li>⚠ New wallet detected</li>
-    )}
-
-    {form.transactions < 5 && (
-      <li>⚠ Limited transaction history</li>
-    )}
-  </ul>
-</div>
-<div className="mt-6 bg-gray-900 p-4 rounded-lg">
-  <h3 className="font-bold mb-3">
-    DeFi Eligibility Assessment
-  </h3>
-
-  <p>
-    Eligibility:
-    <strong className="ml-2 text-green-400">
-      APPROVED
-    </strong>
-  </p>
-
-  <p className="mt-2">
-    Suggested Credit Limit:
-    <strong className="ml-2 text-cyan-400">
-      $500
-    </strong>
-  </p>
-
-  <ul className="mt-3 space-y-2 text-gray-300">
-    <li>✔ Eligible for DeFi onboarding</li>
-    <li>✔ Eligible for Micro-loans</li>
-    <li>✔ Eligible for Trust-based Access</li>
-    <li>✔ Eligible for Future RWA Verification</li>
-  </ul>
-</div>
-<div className="mt-6 bg-gray-900 p-4 rounded-lg">
-  <h3 className="font-bold mb-3">
-    Casper Blockchain Status
-  </h3>
-
-  <p>
-    Network:
-    <strong className="ml-2 text-cyan-400">
-      Casper Testnet
-    </strong>
-  </p>
-
-  <p className="mt-2">
-    Contract Status:
-    <strong className="ml-2 text-green-400">
-      ACTIVE
-    </strong>
-  </p>
-
-  <p className="mt-2 break-all text-sm text-gray-300">
-    Contract Package:
-    dcc0ba60b15e82e5d3cada693f5ece98cb825faa1314dd7d81dee90fad180d05
-  </p>
-</div>
-
-    <button
-      onClick={async () => {
-        try {
-          const res = await fetch(
-            "/api/casper/register",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type":
-                  "application/json",
-              },
-              body: JSON.stringify({
-                firstName: form.firstName,
-                surname: form.surname,
-                nin: form.nin,
-                trustScore:
-                  result.trustScore,
-                aiDecision:
-                  result.aiDecision,
-              }),
-            }
-          );
-
-          const data = await res.json();
-
-          alert(
-            data.success
-              ? "Stored on Casper Testnet ✓"
-              : "Casper storage failed"
-          );
-        } catch {
-          alert(
-            "Failed to connect to Casper"
-          );
-        }
-       }}
-           className="mt-6 bg-blue-600 px-6 py-3 rounded font-bold"
-    >
-                  Save To Casper
-          </button>
-     </div>
-  )}
-
-      </div>
-   </main>
-</div>
-);
+type BreakdownItem = {
+  label: string;
+  points: number;
+  detail: string;
+};
+
+type AssessmentResult = {
+  success: boolean;
+  mode: string;
+  caseReference: string;
+  trustScore: number;
+  riskLevel: "LOW" | "MEDIUM" | "HIGH";
+  decision: "APPROVE" | "REVIEW_REQUIRED" | "DECLINE";
+  breakdown: BreakdownItem[];
+  reviewerSignals: string[];
+  issuedAt: string;
+  proofFingerprint: string;
+  privacyNotice: string;
+  pharosStatus: string;
+  pharosNotice: string;
+};
+
+const initialForm: AssessmentForm = {
+  caseReference: "DEMO-PHAROS-001",
+  identityEvidence: true,
+  walletHistory: "established",
+  transactionActivity: "consistent",
+  riskSignals: "none",
+  privacyAcknowledged: false,
+};
+
+function formatPoints(points: number) {
+  return points > 0 ? `+${points}` : String(points);
 }
 
+function riskClasses(riskLevel: AssessmentResult["riskLevel"]) {
+  if (riskLevel === "LOW") {
+    return "border-emerald-300/25 bg-emerald-300/10 text-emerald-100";
+  }
+
+  if (riskLevel === "MEDIUM") {
+    return "border-amber-200/25 bg-amber-200/10 text-amber-100";
+  }
+
+  return "border-rose-300/25 bg-rose-300/10 text-rose-100";
+}
+
+export default function TrustAgentPage() {
+  const [form, setForm] = useState<AssessmentForm>(initialForm);
+  const [result, setResult] = useState<AssessmentResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!form.privacyAcknowledged) {
+      setError("Please confirm that you will use only non-sensitive demo signals.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setCopyMessage("");
+
+    try {
+      const response = await fetch("/api/trust-agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseReference: form.caseReference,
+          identityEvidence: form.identityEvidence,
+          walletHistory: form.walletHistory,
+          transactionActivity: form.transactionActivity,
+          riskSignals: form.riskSignals,
+        }),
+      });
+
+      const data = (await response.json()) as AssessmentResult | { error?: string };
+
+      if (!response.ok || !("success" in data) || !data.success) {
+        throw new Error("error" in data ? data.error : "Unable to run the demo assessment.");
+      }
+
+      setResult(data);
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : "Unable to run the demo assessment.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function copyProofFingerprint() {
+    if (!result) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(result.proofFingerprint);
+      setCopyMessage("Proof fingerprint copied.");
+    } catch {
+      setCopyMessage("Copy is unavailable in this browser. Select the fingerprint manually.");
+    }
+  }
+
+  function downloadReceipt() {
+    if (!result) {
+      return;
+    }
+
+    const receipt = new Blob([JSON.stringify(result, null, 2)], {
+      type: "application/json",
+    });
+    const objectUrl = URL.createObjectURL(receipt);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = `${result.caseReference.toLowerCase()}-pharos-trust-receipt.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(objectUrl);
+  }
+
+  return (
+    <main className="min-h-screen bg-slate-950 px-6 py-8 text-slate-100 sm:py-12">
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_10%_0%,_rgba(168,85,247,0.16),_transparent_32%),radial-gradient(circle_at_90%_18%,_rgba(34,211,238,0.12),_transparent_28%)]" />
+
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col gap-5 border-b border-white/10 pb-7 sm:flex-row sm:items-center sm:justify-between">
+          <a href="/" className="flex items-center gap-3 font-semibold">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-fuchsia-300 to-cyan-300 text-lg font-black text-slate-950">A</span>
+            <span>Asasanta Nexus <span className="text-fuchsia-200">AI Trust Agent</span></span>
+          </a>
+          <a href="/" className="text-sm text-slate-300 transition hover:text-white">← Back to overview</a>
+        </div>
+
+        <section className="grid gap-9 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-300">Privacy-first demo</p>
+            <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Run an explainable trust assessment.</h1>
+            <p className="mt-5 max-w-xl text-lg leading-8 text-slate-300">
+              Use non-sensitive demo signals to generate a transparent score, reviewer signals, and a Pharos testnet-ready proof receipt.
+            </p>
+
+            <div className="mt-7 rounded-2xl border border-amber-200/20 bg-amber-200/[0.07] p-5 text-sm leading-6 text-amber-50">
+              <p className="font-bold">Do not enter sensitive personal data.</p>
+              <p className="mt-1 text-amber-100/80">This demo never requests NIN, BVN, government ID numbers, phone numbers, email addresses, passwords, seed phrases, or document images.</p>
+            </div>
+
+            <div className="mt-7 space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-6">
+              <p className="font-bold">What this prototype demonstrates</p>
+              {[
+                "Deterministic and explainable demo scoring",
+                "Human-review recommendation rather than autonomous approval",
+                "Downloadable JSON assessment receipt",
+                "SHA-256 proof fingerprint for future Pharos testnet anchoring",
+              ].map((item) => (
+                <div key={item} className="flex gap-3 text-sm leading-6 text-slate-300">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-cyan-300" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="rounded-3xl border border-white/10 bg-slate-900/80 p-6 shadow-2xl shadow-fuchsia-950/20 sm:p-8">
+            <div className="flex flex-col gap-3 border-b border-white/10 pb-6 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h2 className="text-2xl font-bold">Demo review signals</h2>
+                <p className="mt-1 text-sm text-slate-400">All fields below are non-sensitive prototype inputs.</p>
+              </div>
+              <span className="w-fit rounded-full bg-fuchsia-200/10 px-3 py-1.5 text-xs font-semibold text-fuchsia-100">PHAROS TESTNET MVP</span>
+            </div>
+
+            <div className="mt-7 space-y-6">
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-200">Case reference</span>
+                <span className="mt-1 block text-xs leading-5 text-slate-400">Use a demo label only, for example DEMO-PHAROS-001. Do not use a person&apos;s name or account number.</span>
+                <input
+                  value={form.caseReference}
+                  onChange={(event) => setForm((current) => ({ ...current, caseReference: event.target.value }))}
+                  maxLength={60}
+                  pattern="[A-Za-z0-9_-]+"
+                  required
+                  className="mt-3 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/60"
+                  placeholder="DEMO-PHAROS-001"
+                />
+              </label>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+                  <span className="text-sm font-semibold">Identity-evidence attestation</span>
+                  <span className="mt-1 block text-xs leading-5 text-slate-400">Confirm only that a reviewer saw appropriate evidence. Do not enter or upload that evidence here.</span>
+                  <span className="mt-4 flex cursor-pointer items-center gap-3 text-sm text-slate-200">
+                    <input
+                      type="checkbox"
+                      checked={form.identityEvidence}
+                      onChange={(event) => setForm((current) => ({ ...current, identityEvidence: event.target.checked }))}
+                      className="h-4 w-4 accent-cyan-300"
+                    />
+                    Evidence reviewed
+                  </span>
+                </label>
+
+                <label className="block rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+                  <span className="text-sm font-semibold">Wallet-history indicator</span>
+                  <select
+                    value={form.walletHistory}
+                    onChange={(event) => setForm((current) => ({ ...current, walletHistory: event.target.value as WalletHistory }))}
+                    className="mt-4 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-300/60"
+                  >
+                    <option value="new">New history</option>
+                    <option value="established">Established history</option>
+                    <option value="longstanding">Longstanding history</option>
+                  </select>
+                </label>
+
+                <label className="block rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+                  <span className="text-sm font-semibold">Transaction-activity indicator</span>
+                  <select
+                    value={form.transactionActivity}
+                    onChange={(event) => setForm((current) => ({ ...current, transactionActivity: event.target.value as TransactionActivity }))}
+                    className="mt-4 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-300/60"
+                  >
+                    <option value="low">Low activity</option>
+                    <option value="consistent">Consistent activity</option>
+                    <option value="high">High activity</option>
+                  </select>
+                </label>
+
+                <label className="block rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+                  <span className="text-sm font-semibold">Self-reported risk signals</span>
+                  <select
+                    value={form.riskSignals}
+                    onChange={(event) => setForm((current) => ({ ...current, riskSignals: event.target.value as RiskSignals }))}
+                    className="mt-4 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-300/60"
+                  >
+                    <option value="none">No flagged signals</option>
+                    <option value="one">One flagged signal</option>
+                    <option value="multiple">Multiple flagged signals</option>
+                  </select>
+                </label>
+              </div>
+
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-cyan-200/15 bg-cyan-200/[0.04] p-4 text-sm leading-6 text-slate-200">
+                <input
+                  type="checkbox"
+                  checked={form.privacyAcknowledged}
+                  onChange={(event) => setForm((current) => ({ ...current, privacyAcknowledged: event.target.checked }))}
+                  className="mt-1 h-4 w-4 shrink-0 accent-cyan-300"
+                />
+                <span>I confirm that this assessment uses only non-sensitive demo signals and is not an official KYC, credit, legal, or compliance decision.</span>
+              </label>
+
+              {error ? <p className="rounded-xl border border-rose-300/20 bg-rose-300/10 px-4 py-3 text-sm text-rose-100">{error}</p> : null}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-2xl bg-gradient-to-r from-fuchsia-300 to-cyan-300 px-6 py-4 font-bold text-slate-950 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60"
+              >
+                {loading ? "Generating explainable assessment…" : "Generate trust assessment"}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {result ? (
+          <section className="pb-16">
+            <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-6 shadow-2xl shadow-cyan-950/20 sm:p-8">
+              <div className="flex flex-col gap-6 border-b border-white/10 pb-7 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-300">Assessment receipt</p>
+                  <h2 className="mt-2 text-3xl font-black">{result.caseReference}</h2>
+                  <p className="mt-2 text-sm text-slate-400">Issued {new Date(result.issuedAt).toLocaleString()}</p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <span className={`rounded-xl border px-4 py-2 text-sm font-bold ${riskClasses(result.riskLevel)}`}>{result.riskLevel} RISK</span>
+                  <span className="rounded-xl border border-fuchsia-200/20 bg-fuchsia-200/10 px-4 py-2 text-sm font-bold text-fuchsia-100">{result.decision.replace("_", " ")}</span>
+                </div>
+              </div>
+
+              <div className="mt-7 grid gap-6 lg:grid-cols-[0.62fr_1.38fr]">
+                <div className="rounded-3xl border border-white/10 bg-slate-950/65 p-6 text-center">
+                  <p className="text-sm text-slate-400">Explainable trust score</p>
+                  <div
+                    className="mx-auto mt-5 grid h-44 w-44 place-items-center rounded-full"
+                    style={{ background: `conic-gradient(#67e8f9 ${result.trustScore * 3.6}deg, rgba(255,255,255,0.08) 0deg)` }}
+                  >
+                    <div className="grid h-36 w-36 place-items-center rounded-full bg-slate-950">
+                      <div>
+                        <p className="text-5xl font-black">{result.trustScore}</p>
+                        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">out of 100</p>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="mt-5 text-sm leading-6 text-slate-300">This deterministic prototype score is provided for demonstration and human review only.</p>
+                </div>
+
+                <div className="grid gap-6">
+                  <div className="rounded-2xl border border-white/10 bg-slate-950/45 p-5">
+                    <div className="flex items-center justify-between gap-4">
+                      <h3 className="font-bold">Score breakdown</h3>
+                      <span className="text-sm text-slate-400">Visible factors</span>
+                    </div>
+                    <div className="mt-4 space-y-3">
+                      {result.breakdown.map((item) => (
+                        <div key={item.label} className="flex gap-4 rounded-xl border border-white/5 bg-white/[0.025] p-4">
+                          <span className={`grid h-9 w-12 shrink-0 place-items-center rounded-lg text-sm font-bold ${item.points < 0 ? "bg-rose-300/10 text-rose-100" : "bg-cyan-300/10 text-cyan-100"}`}>{formatPoints(item.points)}</span>
+                          <div>
+                            <p className="font-semibold">{item.label}</p>
+                            <p className="mt-1 text-sm leading-6 text-slate-400">{item.detail}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-slate-950/45 p-5">
+                    <h3 className="font-bold">Reviewer signals</h3>
+                    <div className="mt-4 space-y-3">
+                      {result.reviewerSignals.map((signal) => (
+                        <div key={signal} className="flex gap-3 text-sm leading-6 text-slate-300">
+                          <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-fuchsia-200" />
+                          <span>{signal}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                <div className="rounded-2xl border border-cyan-200/15 bg-cyan-200/[0.04] p-5">
+                  <p className="text-sm font-semibold text-cyan-100">SHA-256 proof fingerprint</p>
+                  <p className="mt-3 break-all rounded-xl border border-white/10 bg-slate-950/75 p-3 font-mono text-xs leading-6 text-slate-300">{result.proofFingerprint}</p>
+                  <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                    <button type="button" onClick={copyProofFingerprint} className="rounded-xl border border-cyan-200/20 px-4 py-2.5 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-200/10">Copy fingerprint</button>
+                    <button type="button" onClick={downloadReceipt} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-cyan-100">Download JSON receipt</button>
+                  </div>
+                  {copyMessage ? <p className="mt-3 text-xs text-cyan-100">{copyMessage}</p> : null}
+                </div>
+
+                <div className="rounded-2xl border border-fuchsia-200/15 bg-fuchsia-200/[0.04] p-5">
+                  <p className="text-sm font-semibold text-fuchsia-100">Pharos proof status</p>
+                  <p className="mt-3 rounded-xl border border-white/10 bg-slate-950/75 px-3 py-2 font-mono text-xs text-slate-300">{result.pharosStatus}</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-300">{result.pharosNotice}</p>
+                  <button type="button" disabled className="mt-4 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-400">Secure signer not configured</button>
+                </div>
+              </div>
+
+              <p className="mt-6 rounded-xl border border-white/10 bg-black/20 p-4 text-xs leading-6 text-slate-400">{result.privacyNotice}</p>
+            </div>
+          </section>
+        ) : null}
+      </div>
+    </main>
+  );
+}
